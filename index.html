@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tellura — Earth observatory with NASA imagery, solar geometry, earthquakes, geomagnetic activity and atmospheric conditions.">
+    <meta name="theme-color" content="#090f19">
+    <title>Tellura — Earth Observatory</title>
+    <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <a class="brand" href="#main">Tellura<span class="brand-dot">.</span></a>
+        <nav aria-label="Observatory">
+            <a href="#illumination">Illumination</a>
+            <a href="#activity">Activity</a>
+            <a href="#atmosphere">Atmosphere</a>
+        </nav>
+        <button id="refresh" class="quiet-button" type="button">↻ <span>Refresh</span></button>
+    </header>
+
+    <main id="main" class="page-shell">
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="star-mark">✦</span> PLANETARY OBSERVATORY</p>
+                <h1 id="hero-title">Earth<span>.</span></h1>
+                <p class="hero-intro">Our luminous world, suspended in the dark. Observe the planet through real satellite imagery, sunlight and the rhythms of its living systems.</p>
+                <div class="observation-time">
+                    <span class="live-dot"></span>
+                    <time id="utc-clock">— UTC</time>
+                    <span class="clock-divider"></span>
+                    <span id="utc-date">—</span>
+                </div>
+                <div class="hero-metrics">
+                    <div><span class="metric-label">SUN DISTANCE</span><strong id="sun-distance">—</strong><small id="sun-au">Astronomical units</small></div>
+                    <div><span class="metric-label">ORBITAL SPEED</span><strong id="orbital-speed">—</strong><small>Approx. km/s</small></div>
+                    <div><span class="metric-label">SUNLIGHT TRAVEL</span><strong id="light-time">—</strong><small>Minutes to Earth</small></div>
+                </div>
+            </div>
+            <div class="hero-stage">
+                <div class="orbit-stage">
+                    <div class="orbit-ring outer"></div><div class="orbit-ring inner"></div>
+                    <span class="orbit-point point-one"></span><span class="orbit-point point-two"></span><span class="orbit-point point-three"></span>
+                    <span class="orbit-tick tick-top"></span><span class="orbit-tick tick-bottom"></span>
+                    <div class="earth-disc">
+                        <img id="earth-image" src="assets/images/epic_1b_20261223215815.jpg" alt="Full sunlit Earth photographed by NASA's EPIC camera on DSCOVR">
+                    </div>
+                </div>
+                <div class="image-details">
+                    <button id="image-prev" class="frame-button" aria-label="Previous Earth image" type="button">‹</button>
+                    <div>
+                        <a class="image-source" href="https://epic.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA / NOAA · DSCOVR EPIC ↗</a>
+                        <p id="image-capture">23 Dec 2026 · 21:58 UTC</p>
+                        <small id="epic-status" class="feed-status archived" aria-live="polite">Bundled archive</small>
+                    </div>
+                    <button id="image-next" class="frame-button" aria-label="Next Earth image" type="button">›</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="illumination" class="section-block">
+            <div class="section-heading">
+                <div><p class="eyebrow">01 / SOLAR GEOMETRY</p><h2>The terminator</h2></div>
+                <span class="section-aside">Calculated in UTC · geometric horizon</span>
+            </div>
+            <div class="panel map-panel">
+                <div class="map-toolbar">
+                    <div class="map-key">
+                        <span><i class="legend-swatch day"></i> Day</span>
+                        <span><i class="legend-swatch night"></i> Night</span>
+                        <span><i class="legend-swatch sun"></i> Subsolar point</span>
+                        <span><i class="legend-swatch local"></i> Selected city</span>
+                    </div>
+                    <label class="map-toggle"><input id="show-quakes" type="checkbox" checked> Earthquakes</label>
+                </div>
+                <div class="world-map">
+                    <canvas id="earth-map" width="1000" height="500" role="img" aria-label="World map showing approximate daylight, night, subsolar point, selected city and USGS earthquake locations"></canvas>
+                    <p id="map-status" class="map-status" hidden></p>
+                </div>
+                <div class="map-footer">
+                    <div><span class="metric-label">SUBSOLAR LATITUDE</span><strong id="subsolar-lat">—</strong></div>
+                    <div><span class="metric-label">SUBSOLAR LONGITUDE</span><strong id="subsolar-lon">—</strong></div>
+                    <div><span class="metric-label">SELECTED CITY</span><strong id="map-city">Vilnius</strong></div>
+                    <div><span class="metric-label">GEOMETRIC DAYLIGHT</span><strong id="day-length">—</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="activity" class="section-block">
+            <div class="section-heading">
+                <div><p class="eyebrow">02 / PLANETARY ACTIVITY</p><h2>A world in motion</h2></div>
+                <span class="section-aside">USGS · NOAA SWPC</span>
+            </div>
+            <div class="activity-grid">
+                <article class="panel earthquake-panel">
+                    <div class="panel-heading">
+                        <h3>Seismic activity</h3>
+                        <a class="source" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">USGS ↗</a>
+                    </div>
+                    <p id="quake-status" class="feed-status" aria-live="polite">Retrieving earthquake feed…</p>
+                    <div class="filter-row">
+                        <label>Period <select id="quake-period" class="form-select"><option value="day">24 hours</option><option value="week">7 days</option></select></label>
+                        <label>Magnitude <select id="quake-min" class="form-select"><option value="2.5">M 2.5+</option><option value="4">M 4.0+</option><option value="5">M 5.0+</option><option value="6">M 6.0+</option></select></label>
+                    </div>
+                    <div class="quake-summary">
+                        <div><span class="metric-label">EARTHQUAKES</span><strong id="quake-count">—</strong></div>
+                        <div><span class="metric-label">MAX. MAGNITUDE</span><strong id="quake-max">—</strong></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="quake-table">
+                            <thead><tr><th>MAG.</th><th>LOCATION</th><th>UTC</th></tr></thead>
+                            <tbody id="quake-list"><tr><td colspan="3">Loading earthquake records…</td></tr></tbody>
+                        </table>
+                    </div>
+                    <p class="panel-note" id="quake-note">Only earthquakes in the selected USGS feed.</p>
+                </article>
+                <article class="panel geomagnetic-panel">
+                    <div class="panel-heading">
+                        <h3>Geomagnetic field</h3>
+                        <a class="source" href="https://www.spaceweather.gov/products/planetary-k-index" target="_blank" rel="noopener noreferrer">NOAA ↗</a>
+                    </div>
+                    <p id="kp-status" class="feed-status" aria-live="polite">Retrieving planetary K-index…</p>
+                    <div class="kp-reading"><strong id="kp-value">—</strong><span> / 9 Kp</span></div>
+                    <p class="kp-description" id="kp-description">—</p>
+                    <canvas id="kp-chart" width="600" height="260" role="img" aria-label="Recent NOAA planetary K-index history"></canvas>
+                    <div class="kp-chart-caption"><span>Recent 3-hour intervals</span><span id="kp-time">—</span></div>
+                    <p class="panel-note">Kp is a planetary index of geomagnetic disturbance. Storm thresholds begin at Kp 5; these are not local aurora forecasts.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="atmosphere" class="section-block">
+            <div class="section-heading">
+                <div><p class="eyebrow">03 / ATMOSPHERE</p><h2>At the surface</h2></div>
+                <span class="section-aside">Open-Meteo · modeled current conditions</span>
+            </div>
+            <article class="panel atmosphere-panel">
+                <div class="weather-main">
+                    <div class="panel-heading"><h3>Local conditions</h3><a class="source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a></div>
+                    <label for="city" class="metric-label">OBSERVATION LOCATION</label>
+                    <select id="city" class="form-select city-select">
+                        <option value="vilnius">Vilnius, Lithuania</option><option value="reykjavik">Reykjavík, Iceland</option>
+                        <option value="london">London, United Kingdom</option><option value="newyork">New York, USA</option>
+                        <option value="quito">Quito, Ecuador</option><option value="capetown">Cape Town, South Africa</option>
+                        <option value="tokyo">Tokyo, Japan</option><option value="sydney">Sydney, Australia</option>
+                    </select>
+                    <p id="weather-status" class="feed-status" aria-live="polite">Retrieving atmospheric data…</p>
+                    <div class="temperature"><strong id="temperature">—</strong><span> °C</span></div>
+                    <p id="weather-description" class="weather-description">—</p>
+                    <p class="panel-note" id="weather-coordinate">54.69° N · 25.28° E</p>
+                </div>
+                <div class="weather-metrics">
+                    <div><span class="metric-label">CLOUD COVER</span><strong id="cloud">—</strong></div>
+                    <div><span class="metric-label">RELATIVE HUMIDITY</span><strong id="humidity">—</strong></div>
+                    <div><span class="metric-label">SEA-LEVEL PRESSURE</span><strong id="pressure">—</strong></div>
+                    <div><span class="metric-label">WIND SPEED · 10 M</span><strong id="wind">—</strong></div>
+                    <div><span class="metric-label">SOLAR ELEVATION</span><strong id="solar-elevation">—</strong></div>
+                    <div><span class="metric-label">GEOMETRIC DAYLIGHT</span><strong id="weather-daylength">—</strong></div>
+                </div>
+            </article>
+        </section>
+
+        <footer class="site-footer">
+            <div><a class="brand" href="#main">Tellura<span class="brand-dot">.</span></a><p>Earth observatory · Open scientific data</p></div>
+            <div class="footer-links"><a href="https://epic.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EPIC</a><a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a><a href="https://www.spaceweather.gov/" target="_blank" rel="noopener">NOAA</a><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a><a href="LICENSE">GPLv3</a></div>
+        </footer>
+    </main>
+    <noscript><div class="noscript">Tellura requires JavaScript to calculate solar geometry and retrieve scientific data.</div></noscript>
+    <script type="module" src="assets/app.js"></script>
+</body>
+</html>
